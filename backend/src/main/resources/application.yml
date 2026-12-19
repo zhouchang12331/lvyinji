@@ -1,0 +1,42 @@
+spring:
+  config:
+    # 兼容从 IDEA 项目根目录和 backend 目录启动
+    import:
+      - optional:file:./backend/lvyinji-local.yml
+      - optional:file:./lvyinji-local.yml
+  application:
+    name: lvyinji-backend
+  datasource:
+    # 使用已执行建表与初始化脚本的账号，默认访问该账号的模式。
+    url: "${DM_URL:jdbc:dm://127.0.0.1:5236}"
+    username: "${DM_USERNAME}"
+    password: "${DM_PASSWORD}"
+    driver-class-name: dm.jdbc.driver.DmDriver
+  mvc:
+    problemdetails:
+      enabled: true
+  data:
+    redis:
+      host: "${REDIS_HOST:127.0.0.1}"
+      port: "${REDIS_PORT:6379}"
+      password: "${REDIS_PASSWORD:}"
+      connect-timeout: 500ms
+      timeout: 500ms
+
+lvyinji:
+  cache:
+    enabled: "${LVYIN_CACHE_ENABLED:true}"
+    implementation: "${LVYIN_CACHE_IMPLEMENTATION:spring}"
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+
+server:
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax

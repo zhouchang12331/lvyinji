@@ -1,0 +1,26 @@
+-- 仅更新仍使用初始占位图的商品，保留自行上传的图片。
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-001.jpg' WHERE PRODUCT_NO='KIT-001' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-002.jpg' WHERE PRODUCT_NO='KIT-002' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-003.jpg' WHERE PRODUCT_NO='KIT-003' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-004.jpg' WHERE PRODUCT_NO='KIT-004' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-005.jpg' WHERE PRODUCT_NO='KIT-005' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-006.jpg' WHERE PRODUCT_NO='KIT-006' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-007.jpg' WHERE PRODUCT_NO='KIT-007' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-008.jpg' WHERE PRODUCT_NO='KIT-008' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-009.jpg' WHERE PRODUCT_NO='KIT-009' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-010.jpg' WHERE PRODUCT_NO='KIT-010' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-011.jpg' WHERE PRODUCT_NO='KIT-011' AND MAIN_IMAGE_URL IN ('/images/kit-white.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-012.jpg' WHERE PRODUCT_NO='KIT-012' AND MAIN_IMAGE_URL IN ('/images/kit-striped.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-013.jpg' WHERE PRODUCT_NO='KIT-013' AND MAIN_IMAGE_URL IN ('/images/kit-striped.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-014.jpg' WHERE PRODUCT_NO='KIT-014' AND MAIN_IMAGE_URL IN ('/images/kit-striped.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-015.jpg' WHERE PRODUCT_NO='KIT-015' AND MAIN_IMAGE_URL IN ('/images/kit-striped.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-016.jpg' WHERE PRODUCT_NO='KIT-016' AND MAIN_IMAGE_URL IN ('/images/kit-striped.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-017.jpg' WHERE PRODUCT_NO='KIT-017' AND MAIN_IMAGE_URL IN ('/images/kit-striped.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-018.jpg' WHERE PRODUCT_NO='KIT-018' AND MAIN_IMAGE_URL IN ('/images/kit-striped.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-019.jpg' WHERE PRODUCT_NO='KIT-019' AND MAIN_IMAGE_URL IN ('/images/kit-striped.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/KIT-020.jpg' WHERE PRODUCT_NO='KIT-020' AND MAIN_IMAGE_URL IN ('/images/kit-striped.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/BALL-001.jpg' WHERE PRODUCT_NO='BALL-001' AND MAIN_IMAGE_URL IN ('/images/match-ball.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/BOOT-001.jpg' WHERE PRODUCT_NO='BOOT-001' AND MAIN_IMAGE_URL IN ('/images/boots.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/TRAIN-001.jpg' WHERE PRODUCT_NO='TRAIN-001' AND MAIN_IMAGE_URL IN ('/images/gloves.webp','/images/demo/football.png');
+UPDATE PRODUCT SET MAIN_IMAGE_URL='/images/catalog/FAN-001.jpg' WHERE PRODUCT_NO='FAN-001' AND MAIN_IMAGE_URL IN ('/images/scarf.webp','/images/demo/football.png');
+COMMIT;

@@ -1,0 +1,14 @@
+/.idea/
+*.iml
+.env
+.env.*
+!.env.example
+*.log
+*.rdb
+*.aof
+*.p12
+*.pem
+/database/无标题4.sql
+/frontend/public/images/catalog/
+/frontend/public/images/*.webp
+/frontend/public/images/*.jpg
