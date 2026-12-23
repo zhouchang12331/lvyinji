@@ -15,6 +15,7 @@ let disposed = false
 let map: MapView | undefined
 let placePin: ((position: Coordinates) => void) | undefined
 let placeSearch: ((keyword: string) => Promise<Place[]>) | undefined
+let addressAt: ((position: Coordinates) => Promise<string>) | undefined
 let pinRequest = 0
 
 function callMap<T>(start: (done: (value: T) => void) => void): Promise<T> {
@@ -54,17 +55,18 @@ async function initialize() {
       if (result.status === 'error') throw new Error('地点搜索失败')
       return typeof result.data === 'string' ? [] : result.data.poiList?.pois ?? []
     }
+    addressAt = position => callMap<string>(done => {
+      geocoder.getAddress([position.lng, position.lat], (status, result) => done(
+        status === 'complete' && typeof result !== 'string' ? result.regeocode?.formattedAddress ?? '' : '',
+      ))
+    })
     instance.on('click', async ({ lnglat }) => {
       const current = ++pinRequest
       placePin?.(lnglat)
       selected.value = ''
       message.value = '正在查找这个位置的地址…'
       try {
-        const address = await callMap<string>(done => {
-          geocoder.getAddress([lnglat.lng, lnglat.lat], (status, result) => done(
-            status === 'complete' && typeof result !== 'string' ? result.regeocode?.formattedAddress ?? '' : '',
-          ))
-        })
+        const address = await addressAt?.(lnglat) ?? ''
         if (disposed || current !== pinRequest) return
         selected.value = address
         message.value = address ? '' : '未找到这个位置的地址，请换个位置或手动填写'
@@ -106,12 +108,18 @@ function placeAddress(place: Place) {
   return (district && !street.startsWith(district) ? district : '') + street
 }
 
-function choose(place: Place) {
+async function choose(place: Place) {
   if (!place.location) return
-  ++pinRequest
+  const current = ++pinRequest
   map?.setZoomAndCenter(17, place.location)
   placePin?.(place.location)
-  const address = placeAddress(place)
+  selected.value = ''
+  message.value = '正在补全所选地点的地址…'
+  const fallback = placeAddress(place)
+  // 搜索结果可能只有门牌号，用坐标补全省市区，查询失败时仍可用原结果。
+  const full = await addressAt?.(place.location).catch(() => '') ?? ''
+  if (disposed || current !== pinRequest) return
+  const address = full || fallback
   selected.value = address.includes(place.name) ? address : [address, place.name].filter(Boolean).join(' ')
   message.value = ''
 }
