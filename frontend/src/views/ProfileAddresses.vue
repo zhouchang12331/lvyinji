@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElDialog, ElMessage, ElMessageBox } from 'element-plus'
 import { api, errorText, type Row } from '../api'
+import { amapConfigured } from '../amap'
+import AddressMapPicker from '../components/AddressMapPicker.vue'
 
 const error = ref('')
 const addresses = ref<Row[]>([])
@@ -9,6 +11,21 @@ const form = reactive({id:0,recipientName:'',recipientMobile:'',fullAddress:'',d
 
 const editing = ref(false)
 const loaded = ref(false)
+const mapOpen = ref(false)
+const addressInput = ref<HTMLTextAreaElement>()
+
+function openMap() {
+  if (!amapConfigured) {
+    ElMessage.info('地图服务暂未配置，可以手动填写完整地址')
+    return
+  }
+  mapOpen.value = true
+}
+
+function useMapAddress(address: string) {
+  form.fullAddress = address.slice(0, 320)
+  mapOpen.value = false
+}
 async function load() {
   error.value=''
   try {
@@ -58,10 +75,19 @@ onMounted(load)
       <h3>{{ form.id ? '修改地址' : '添加地址' }}</h3>
       <label>收货人<input v-model="form.recipientName" required maxlength="64"></label>
       <label>手机号<input v-model="form.recipientMobile" required maxlength="24" type="tel"></label>
-      <label>完整地址<textarea v-model="form.fullAddress" required maxlength="320"></textarea></label>
+      <div class="address-heading">
+        <label for="shipping-address">完整地址</label>
+        <button type="button" class="link green" @click="openMap">地图选址</button>
+      </div>
+      <textarea id="shipping-address" ref="addressInput" v-model="form.fullAddress" required maxlength="320"
+                placeholder="填写街道、小区、楼栋和门牌号"></textarea>
       <label class="checkbox"><input v-model="form.defaultAddress" type="checkbox">设为默认地址</label>
       <div class="inline"><button class="button">保存地址</button><button type="button" class="button secondary" @click="editing=false">取消</button></div>
     </form>
+    <ElDialog v-model="mapOpen" title="地图选址" width="min(640px, calc(100vw - 24px))"
+              top="5vh" append-to-body destroy-on-close @closed="addressInput?.focus()">
+      <AddressMapPicker v-if="mapOpen" @select="useMapAddress" />
+    </ElDialog>
   </section>
 </template>
 
@@ -69,4 +95,5 @@ onMounted(load)
 .address-entry { padding-block:6px 16px; overflow-wrap:anywhere; flex-wrap:wrap }
 .address-entry .inline { gap:18px }
 .address-entry button { min-height:36px }
+.address-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
 </style>
