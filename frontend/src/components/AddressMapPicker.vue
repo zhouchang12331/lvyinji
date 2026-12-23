@@ -38,7 +38,8 @@ async function initialize() {
     if (disposed || !canvas.value) return
     const searcher = new sdk.PlaceSearch({ pageSize: 6 })
     const geocoder = new sdk.Geocoder()
-    const instance = new sdk.Map(canvas.value, { zoom: 11, resizeEnable: true })
+    // 显式设置初始视野，打开选址时无需等待高德按 IP 查找城市。
+    const instance = new sdk.Map(canvas.value, { center: [104.06, 34.50], zoom: 5, resizeEnable: true })
     map = instance
     let marker: InstanceType<typeof sdk.Marker> | undefined
     placePin = position => {

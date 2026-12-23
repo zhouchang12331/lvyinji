@@ -21,7 +21,7 @@ interface Marker {
 }
 
 interface AMapSdk {
-  Map: new (element: HTMLElement, options: { zoom: number; resizeEnable: boolean }) => MapView
+  Map: new (element: HTMLElement, options: { center: [number, number]; zoom: number; resizeEnable: boolean }) => MapView
   Marker: new (options: { position: Coordinates }) => Marker
   PlaceSearch: new (options: { pageSize: number }) => {
     search(keyword: string, callback: (status: string, result: { poiList?: { pois: Place[] } } | string) => void): void
