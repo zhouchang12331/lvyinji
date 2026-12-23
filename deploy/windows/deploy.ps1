@@ -39,6 +39,13 @@ if (!(Test-Path (Join-Path $dist 'index.html')) -or !(Test-Path $jar)) { throw '
 New-Item -ItemType Directory -Force -Path $logs,(Join-Path $runtime 'www'),(Join-Path $runtime 'conf'),(Join-Path $runtime 'temp') | Out-Null
 Copy-Item (Join-Path $dist '*') (Join-Path $runtime 'www') -Recurse -Force
 Copy-Item (Join-Path $PSScriptRoot 'nginx.conf'),$mimeTypes (Join-Path $runtime 'conf') -Force
+$amapLocal = Join-Path $PSScriptRoot 'amap.local.conf'
+$amapRuntime = Join-Path $runtime 'conf/amap.conf'
+if (Test-Path $amapLocal) {
+    Copy-Item $amapLocal $amapRuntime -Force
+} else {
+    Set-Content -LiteralPath $amapRuntime -Value '# 高德地图代理未启用。'
+}
 Copy-Item $jar (Join-Path $runtime 'lvyinji.jar') -Force
 
 Push-Location $runtime

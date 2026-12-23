@@ -27,6 +27,16 @@ pnpm dev
 
 默认打开 `http://127.0.0.1:5173/`。管理入口为 `/admin`。Vite 将同源 `/api` 请求转发到本地 8080，可通过 `LVYIN_API_TARGET` 更改目标。
 
+### 高德地图选址
+
+在[高德开放平台](https://lbs.amap.com/api/javascript-api-v2/prerequisites)申请 Web 端（JS API）Key 和安全密钥。在 `frontend/.env.local` 设置 `VITE_AMAP_KEY`，本地开发额外设置 `LVYIN_AMAP_SECURITY_CODE` 并重启 Vite。Key 用于加载地图，请按使用环境配置域名白名单。安全密钥由代理添加，避免将它放入 `VITE_` 变量或提交到 Git。
+
+Windows 部署时，将 `deploy/windows/amap.conf.example` 复制为同目录的 `amap.local.conf`，替换安全密钥占位值，再按下文的 `-Build` 命令重新部署。已有部署需先运行 `stop.ps1`。
+
+顾客在「个人中心 → 我的地址」新增或编辑地址时可搜索地点，也可点击地图选址。确认后将地址填入现有字段，用户可补充楼栋、门牌号后保存。地图选址会向高德发送搜索关键词或选中的坐标。收货人、手机号和手动补充的详情留在商城表单中。未配置地图或服务不可用时仍可手填地址。
+
+打开地图时默认显示全国视图。只有点击「定位到我」才通过浏览器获取设备位置。定位失败或权限被拒绝时，仍可搜索城市、小区或手动点选。
+
 ## Windows 本机部署
 
 部署后从 `http://127.0.0.1:8088/` 打开商城。Nginx 直接提供生产构建的静态文件，并将同源 API 请求转发给监听在 `127.0.0.1:18088` 的 Spring Boot。两个端口均绑定本机。
