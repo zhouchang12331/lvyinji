@@ -9,6 +9,7 @@ const places = ref<Place[]>([])
 const selected = ref('')
 const loading = ref(true)
 const searching = ref(false)
+const locating = ref(false)
 const ready = ref(false)
 const message = ref('')
 let disposed = false
@@ -16,6 +17,7 @@ let map: MapView | undefined
 let placePin: ((position: Coordinates) => void) | undefined
 let placeSearch: ((keyword: string) => Promise<Place[]>) | undefined
 let addressAt: ((position: Coordinates) => Promise<string>) | undefined
+let locateDevice: (() => Promise<Coordinates | undefined>) | undefined
 let pinRequest = 0
 
 function callMap<T>(start: (done: (value: T) => void) => void): Promise<T> {
@@ -61,20 +63,14 @@ async function initialize() {
         status === 'complete' && typeof result !== 'string' ? result.regeocode?.formattedAddress ?? '' : '',
       ))
     })
-    instance.on('click', async ({ lnglat }) => {
-      const current = ++pinRequest
-      placePin?.(lnglat)
-      selected.value = ''
-      message.value = '正在查找这个位置的地址…'
-      try {
-        const address = await addressAt?.(lnglat) ?? ''
-        if (disposed || current !== pinRequest) return
-        selected.value = address
-        message.value = address ? '' : '未找到这个位置的地址，请换个位置或手动填写'
-      } catch {
-        if (!disposed && current === pinRequest) message.value = '地址查询失败，请重试或手动填写'
-      }
+    // 只有点击定位按钮才请求浏览器定位，并禁用高德的 IP 定位回退。
+    locateDevice = () => callMap(done => {
+      const geolocation = new sdk.Geolocation({ noIpLocate: 3, timeout: 6500, enableHighAccuracy: false })
+      geolocation.getCurrentPosition((status, result) => done(
+        status === 'complete' && typeof result !== 'string' ? result.position : undefined,
+      ))
     })
+    instance.on('click', ({ lnglat }) => void selectPoint(lnglat))
     ready.value = true
   } catch {
     map?.destroy()
@@ -82,6 +78,42 @@ async function initialize() {
     if (!disposed) message.value = '高德地图加载失败，请重试或手动填写'
   } finally {
     if (!disposed) loading.value = false
+  }
+}
+
+async function selectPoint(position: Coordinates) {
+  const current = ++pinRequest
+  placePin?.(position)
+  selected.value = ''
+  message.value = '正在查找这个位置的地址…'
+  try {
+    const address = await addressAt?.(position) ?? ''
+    if (disposed || current !== pinRequest) return
+    selected.value = address
+    message.value = address ? '' : '未找到这个位置的地址，请换个位置或手动填写'
+  } catch {
+    if (!disposed && current === pinRequest) message.value = '地址查询失败，请重试或手动填写'
+  }
+}
+
+async function locate() {
+  if (!locateDevice || locating.value) return
+  const current = ++pinRequest
+  locating.value = true
+  message.value = '正在获取设备位置…'
+  try {
+    const position = await locateDevice()
+    if (disposed || current !== pinRequest) return
+    if (!position) {
+      message.value = '无法获取设备位置，请检查浏览器定位权限，或直接搜索地点'
+      return
+    }
+    map?.setZoomAndCenter(17, position)
+    await selectPoint(position)
+  } catch {
+    if (!disposed && current === pinRequest) message.value = '定位未完成，可以搜索地点或点击地图'
+  } finally {
+    if (!disposed) locating.value = false
   }
 }
 
@@ -141,6 +173,11 @@ onBeforeUnmount(() => {
         {{ searching ? '搜索中…' : '搜索' }}
       </button>
     </div>
+    <div class="map-tools">
+      <button class="link green" type="button" :disabled="!ready || locating" @click="locate">
+        {{ locating ? '定位中…' : '定位到我' }}
+      </button>
+    </div>
     <div ref="canvas" class="map-canvas" aria-label="高德地图，可点击地图选址"></div>
     <ul v-if="places.length" class="place-results" aria-label="地点搜索结果">
       <li v-for="(place, index) in places" :key="place.id || index">
@@ -159,6 +196,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .map-search { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px }
+.map-tools { display:flex; justify-content:flex-end }
 .map-canvas { width:100%; height:clamp(200px,36vh,310px); background:#eff3ef; border-radius:12px; overflow:hidden }
 .place-results { margin:0; padding:0; list-style:none; max-height:150px; overflow:auto }
 .place-results li + li { border-top:1px solid var(--line) }

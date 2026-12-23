@@ -29,6 +29,9 @@ interface AMapSdk {
   Geocoder: new () => {
     getAddress(position: [number, number], callback: (status: string, result: { regeocode?: { formattedAddress: string } } | string) => void): void
   }
+  Geolocation: new (options: { noIpLocate: number; timeout: number; enableHighAccuracy: boolean }) => {
+    getCurrentPosition(callback: (status: string, result: { position?: Coordinates } | string) => void): void
+  }
 }
 
 declare global {
@@ -52,7 +55,7 @@ export function loadAMap(): Promise<AMapSdk> {
     const script = document.createElement('script')
     const url = new URL('https://webapi.amap.com/maps')
     url.search = new URLSearchParams({
-      v: '2.0', key, callback: 'lvyinjiLoadAMap', plugin: 'AMap.PlaceSearch,AMap.Geocoder',
+      v: '2.0', key, callback: 'lvyinjiLoadAMap', plugin: 'AMap.PlaceSearch,AMap.Geocoder,AMap.Geolocation',
     }).toString()
     const fail = () => {
       window.clearTimeout(timer)
